@@ -1,0 +1,43 @@
+{
+  "name": "customers",
+  "description": "Customer master data schema",
+  "required_columns": [
+    "CustomerID",
+    "LastName",
+    "DateOfBirth",
+    "AddressID",
+    "CustomerTypeID"
+  ],
+  "columns": {
+    "CustomerID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Unique customer identifier"
+    },
+    "FirstName": {
+      "type": "object",
+      "nullable": true,
+      "description": "Customer first name"
+    },
+    "LastName": {
+      "type": "object",
+      "nullable": false,
+      "description": "Customer last name"
+    },
+    "DateOfBirth": {
+      "type": "datetime64",
+      "nullable": false,
+      "description": "Customer date of birth"
+    },
+    "AddressID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Address reference"
+    },
+    "CustomerTypeID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Customer type reference"
+    }
+  }
+}

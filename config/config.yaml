@@ -1,0 +1,153 @@
+# Banking Transaction Monitoring Platform Configuration
+
+# Database Configuration
+database:
+  host: ${POSTGRES_HOST}
+  port: ${POSTGRES_PORT}
+  database: ${POSTGRES_DB}
+  user: ${POSTGRES_USER}
+  password: ${POSTGRES_PASSWORD}
+  pool_size: 10
+  max_overflow: 20
+
+# Data Paths
+data_paths:
+  raw: ${RAW_DATA_PATH}
+  cleaned: ${CLEANED_DATA_PATH}
+  curated: ${CURATED_DATA_PATH}
+  models: ${MODELS_PATH}
+  logs: ${LOGS_PATH}
+
+# ETL Configuration
+etl:
+  batch_size: ${ETL_BATCH_SIZE}
+  max_retries: ${ETL_MAX_RETRIES}
+  retry_delay_seconds: ${ETL_RETRY_DELAY_SECONDS}
+  execution_timeout_minutes: 60
+
+# Data Quality Configuration
+data_quality:
+  error_threshold_percent: ${DQ_ERROR_THRESHOLD_PERCENT}
+  critical_violation_halt: ${DQ_CRITICAL_VIOLATION_HALT}
+  validation_rules:
+    - name: non_negative_amounts
+      severity: critical
+      enabled: true
+    - name: account_relationship
+      severity: critical
+      enabled: true
+    - name: transaction_threshold
+      severity: warning
+      enabled: true
+    - name: structuring_detection
+      severity: error
+      enabled: true
+    - name: rapid_transfers
+      severity: error
+      enabled: true
+
+# Feature Engineering Configuration
+feature_engineering:
+  velocity_windows_days: [7, 30]
+  spend_windows_days: [7, 30]
+  geographic_deviation_threshold: 100  # km
+  repayment_lookback_months: 12
+
+# Model Configuration
+models:
+  training:
+    split_ratio: ${MODEL_TRAINING_SPLIT_RATIO}
+    validation_ratio: ${MODEL_VALIDATION_SPLIT_RATIO}
+    test_ratio: ${MODEL_TEST_SPLIT_RATIO}
+    random_seed: ${MODEL_RANDOM_SEED}
+  
+  fraud_detection:
+    algorithm: xgboost
+    hyperparameters:
+      max_depth: 6
+      learning_rate: 0.1
+      n_estimators: 100
+  
+  risk_scoring:
+    algorithm: random_forest
+    hyperparameters:
+      n_estimators: 100
+      max_depth: 10
+  
+  default_prediction:
+    algorithm: logistic_regression
+    hyperparameters:
+      C: 1.0
+      max_iter: 1000
+
+# Monitoring Configuration
+monitoring:
+  metrics_retention_days: ${METRICS_RETENTION_DAYS}
+  log_level: ${LOG_LEVEL}
+  log_format: ${LOG_FORMAT}
+  
+  drift_detection:
+    enabled: true
+    statistical_test: ks_test
+    significance_level: 0.05
+  
+  performance_thresholds:
+    accuracy_min: 0.85
+    precision_min: 0.80
+    recall_min: 0.75
+    f1_min: 0.80
+
+# Security Configuration
+security:
+  encryption:
+    algorithm: fernet
+    key: ${ENCRYPTION_KEY}
+  
+  jwt:
+    secret_key: ${JWT_SECRET_KEY}
+    algorithm: ${JWT_ALGORITHM}
+    expiration_minutes: ${JWT_EXPIRATION_MINUTES}
+  
+  rbac:
+    roles:
+      - name: admin
+        permissions: [read, write, delete, admin]
+      - name: data_engineer
+        permissions: [read, write]
+      - name: analyst
+        permissions: [read]
+      - name: auditor
+        permissions: [read, audit]
+  
+  # Data Retention Policies (Requirements 13.7, 14.8)
+  retention:
+    raw_zone_days: 90          # Raw data retention: 90 days
+    cleaned_zone_days: 60      # Cleaned data retention: 60 days
+    curated_zone_days: 365     # Curated data retention: 1 year
+    audit_trail_days: 2555     # Audit trail retention: 7 years (regulatory requirement)
+    
+    # Automated cleanup schedule
+    cleanup:
+      enabled: ${RETENTION_CLEANUP_ENABLED}
+      schedule_cron: ${RETENTION_CLEANUP_SCHEDULE}  # e.g., "0 2 * * 0" for weekly at 2 AM Sunday
+      include_audit_cleanup: false  # Safety: require explicit audit cleanup
+
+# Alert Configuration
+alerts:
+  email:
+    enabled: ${ALERT_EMAIL_ENABLED}
+    smtp_host: ${ALERT_EMAIL_SMTP_HOST}
+    smtp_port: ${ALERT_EMAIL_SMTP_PORT}
+    from_address: ${ALERT_EMAIL_FROM}
+    to_addresses: [${ALERT_EMAIL_TO}]
+  
+  rules:
+    - name: critical_violation
+      severity: critical
+      channels: [email]
+    - name: pipeline_failure
+      severity: error
+      channels: [email]
+    - name: model_degradation
+      severity: warning
+      channels: [email]

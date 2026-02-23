@@ -1,0 +1,94 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment Variables
+.env
+
+# Kiro Specs (development artifacts)
+.kiro/
+
+# Data Files - Keep sample data but exclude generated data
+data/cleaned/*
+data/curated/*
+data/error/*
+data/reports/*
+data/temp/*
+!data/cleaned/.gitkeep
+!data/curated/.gitkeep
+
+# Keep sample data in data/raw for users
+# data/raw/*.csv files will be included
+
+# Models - Exclude trained models
+models/*
+!models/.gitkeep
+
+# Logs
+logs/*
+!logs/.gitkeep
+*.log
+
+# Docker
+*.pid
+
+# Airflow
+airflow.db
+airflow.cfg
+webserver_config.py
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.hypothesis/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Checkpoint and Task Summary Files (development artifacts)
+CHECKPOINT_*.md
+**/CHECKPOINT_*.md
+TASK_*_SUMMARY.md
+**/TASK_*_SUMMARY.md
+POWERBI_DELIVERABLES.md

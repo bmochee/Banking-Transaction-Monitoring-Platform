@@ -1,0 +1,84 @@
+-- Create partitions for fact_transactions table
+-- The table is partitioned by date_sk (format: YYYYMMDD)
+-- We need partitions for 2025 and 2026 data
+
+-- Create monthly partitions for 2025
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_01 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250101) TO (20250201);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_02 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250201) TO (20250301);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_03 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250301) TO (20250401);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_04 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250401) TO (20250501);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_05 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250501) TO (20250601);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_06 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250601) TO (20250701);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_07 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250701) TO (20250801);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_08 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250801) TO (20250901);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_09 PARTITION OF fact_transactions
+    FOR VALUES FROM (20250901) TO (20251001);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_10 PARTITION OF fact_transactions
+    FOR VALUES FROM (20251001) TO (20251101);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_11 PARTITION OF fact_transactions
+    FOR VALUES FROM (20251101) TO (20251201);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2025_12 PARTITION OF fact_transactions
+    FOR VALUES FROM (20251201) TO (20260101);
+
+-- Create monthly partitions for 2026
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_01 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260101) TO (20260201);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_02 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260201) TO (20260301);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_03 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260301) TO (20260401);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_04 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260401) TO (20260501);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_05 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260501) TO (20260601);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_06 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260601) TO (20260701);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_07 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260701) TO (20260801);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_08 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260801) TO (20260901);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_09 PARTITION OF fact_transactions
+    FOR VALUES FROM (20260901) TO (20261001);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_10 PARTITION OF fact_transactions
+    FOR VALUES FROM (20261001) TO (20261101);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_11 PARTITION OF fact_transactions
+    FOR VALUES FROM (20261101) TO (20261201);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2026_12 PARTITION OF fact_transactions
+    FOR VALUES FROM (20261201) TO (20270101);
+
+-- Create a partition for 2027 (for dates loaded by dim_date)
+CREATE TABLE IF NOT EXISTS fact_transactions_2027_01 PARTITION OF fact_transactions
+    FOR VALUES FROM (20270101) TO (20270201);
+
+CREATE TABLE IF NOT EXISTS fact_transactions_2027_02 PARTITION OF fact_transactions
+    FOR VALUES FROM (20270201) TO (20270301);

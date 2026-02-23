@@ -1,0 +1,54 @@
+{
+  "name": "loans",
+  "description": "Loan records schema",
+  "required_columns": [
+    "LoanID",
+    "AccountID",
+    "PrincipalAmount",
+    "InterestRate",
+    "LoanStatusID",
+    "StartDate"
+  ],
+  "columns": {
+    "LoanID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Unique loan identifier"
+    },
+    "AccountID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Account reference"
+    },
+    "PrincipalAmount": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Loan principal amount"
+    },
+    "InterestRate": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Annual interest rate"
+    },
+    "LoanStatusID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Loan status reference"
+    },
+    "StartDate": {
+      "type": "datetime64",
+      "nullable": false,
+      "description": "Loan start date"
+    },
+    "EndDate": {
+      "type": "datetime64",
+      "nullable": true,
+      "description": "Loan end date"
+    },
+    "DefaultFlag": {
+      "type": "int64",
+      "nullable": true,
+      "description": "Default indicator (0 or 1)"
+    }
+  }
+}

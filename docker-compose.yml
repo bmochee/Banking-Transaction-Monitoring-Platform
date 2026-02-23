@@ -1,0 +1,202 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database for Data Warehouse
+  postgres:
+    image: postgres:15
+    container_name: banking-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-banking_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-banking_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-banking_dw}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./config/schema:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-banking_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - banking-network
+
+  # Apache Airflow - PostgreSQL Backend
+  airflow-postgres:
+    image: postgres:15
+    container_name: airflow-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - banking-network
+
+  # Apache Airflow - Webserver
+  airflow-webserver:
+    image: apache/airflow:2.7.0
+    container_name: airflow-webserver
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres/airflow
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-}
+      AIRFLOW__SMTP__SMTP_HOST: ${ALERT_EMAIL_SMTP_HOST:-smtp.gmail.com}
+      AIRFLOW__SMTP__SMTP_PORT: ${ALERT_EMAIL_SMTP_PORT:-587}
+      AIRFLOW__SMTP__SMTP_MAIL_FROM: ${ALERT_EMAIL_FROM:-alerts@banking-platform.com}
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-banking_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-banking_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-banking_dw}
+      POSTGRES_PORT: 5432
+      RAW_DATA_PATH: /opt/airflow/data/raw
+      CLEANED_DATA_PATH: /opt/airflow/data/cleaned
+      CURATED_DATA_PATH: /opt/airflow/data/curated
+      MODELS_PATH: /opt/airflow/models
+      LOGS_PATH: /opt/airflow/logs
+      ETL_BATCH_SIZE: ${ETL_BATCH_SIZE:-1000}
+      ETL_MAX_RETRIES: ${ETL_MAX_RETRIES:-3}
+      DQ_ERROR_THRESHOLD_PERCENT: ${DQ_ERROR_THRESHOLD_PERCENT:-5}
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./config:/opt/airflow/config
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - ./models:/opt/airflow/models
+      - ./scripts:/opt/airflow/scripts
+    ports:
+      - "8080:8080"
+    command: webserver
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - banking-network
+
+  # Apache Airflow - Scheduler
+  airflow-scheduler:
+    image: apache/airflow:2.7.0
+    container_name: airflow-scheduler
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres/airflow
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__SMTP__SMTP_HOST: ${ALERT_EMAIL_SMTP_HOST:-smtp.gmail.com}
+      AIRFLOW__SMTP__SMTP_PORT: ${ALERT_EMAIL_SMTP_PORT:-587}
+      AIRFLOW__SMTP__SMTP_MAIL_FROM: ${ALERT_EMAIL_FROM:-alerts@banking-platform.com}
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-banking_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-banking_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-banking_dw}
+      POSTGRES_PORT: 5432
+      RAW_DATA_PATH: /opt/airflow/data/raw
+      CLEANED_DATA_PATH: /opt/airflow/data/cleaned
+      CURATED_DATA_PATH: /opt/airflow/data/curated
+      MODELS_PATH: /opt/airflow/models
+      LOGS_PATH: /opt/airflow/logs
+      ETL_BATCH_SIZE: ${ETL_BATCH_SIZE:-1000}
+      ETL_MAX_RETRIES: ${ETL_MAX_RETRIES:-3}
+      DQ_ERROR_THRESHOLD_PERCENT: ${DQ_ERROR_THRESHOLD_PERCENT:-5}
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./config:/opt/airflow/config
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - ./models:/opt/airflow/models
+      - ./scripts:/opt/airflow/scripts
+    command: scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname \"$${HOSTNAME}\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - banking-network
+
+  # FastAPI Application
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: banking-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-banking_user}:${POSTGRES_PASSWORD:-banking_pass}@postgres:5432/${POSTGRES_DB:-banking_dw}
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - banking-network
+
+  # Web Dashboard
+  web-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: banking-dashboard
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src/web:/app/web
+    command: python -m http.server 3000 --directory /app/web
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - banking-network
+
+volumes:
+  postgres_data:
+  airflow_postgres_data:
+
+networks:
+  banking-network:
+    driver: bridge

@@ -1,0 +1,49 @@
+{
+  "name": "accounts",
+  "description": "Bank accounts schema",
+  "required_columns": [
+    "AccountID",
+    "CustomerID",
+    "AccountTypeID",
+    "AccountStatusID",
+    "Balance",
+    "OpeningDate"
+  ],
+  "columns": {
+    "AccountID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Unique account identifier"
+    },
+    "CustomerID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Customer reference"
+    },
+    "AccountTypeID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Account type reference"
+    },
+    "AccountStatusID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Account status reference"
+    },
+    "Balance": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Current account balance"
+    },
+    "OpeningDate": {
+      "type": "datetime64",
+      "nullable": false,
+      "description": "Account opening date"
+    },
+    "CloseDate": {
+      "type": "datetime64",
+      "nullable": true,
+      "description": "Account closing date"
+    }
+  }
+}

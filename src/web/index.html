@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Transaction Monitoring Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Banking Transaction Monitoring Platform</h1>
+            <p class="subtitle">Real-time monitoring and analytics dashboard</p>
+        </header>
+
+        <!-- Platform Overview Section -->
+        <section class="section">
+            <h2>Platform Overview</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">📊</div>
+                    <div class="metric-content">
+                        <h3 id="total-transactions">Loading...</h3>
+                        <p>Total Transactions</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">✅</div>
+                    <div class="metric-content">
+                        <h3 id="data-quality-score">Loading...</h3>
+                        <p>Data Quality Score</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">⚠️</div>
+                    <div class="metric-content">
+                        <h3 id="high-risk-customers">Loading...</h3>
+                        <p>High-Risk Customers</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">🔄</div>
+                    <div class="metric-content">
+                        <h3 id="pipeline-status">Loading...</h3>
+                        <p>Pipeline Status</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transaction Activity Section -->
+        <section class="section">
+            <h2>Transaction Activity</h2>
+            <div class="chart-container">
+                <canvas id="transactionVolumeChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="channelDistributionChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Data Quality Trends Section -->
+        <section class="section">
+            <h2>Data Quality Trends</h2>
+            <div class="chart-container">
+                <canvas id="qualityTrendsChart"></canvas>
+            </div>
+            <div class="violations-table">
+                <h3>Recent Violations</h3>
+                <table id="violations-table">
+                    <thead>
+                        <tr>
+                            <th>Rule Name</th>
+                            <th>Severity</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody id="violations-tbody">
+                        <tr>
+                            <td colspan="3">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Model Performance Section -->
+        <section class="section">
+            <h2>Model Performance</h2>
+            <div class="model-metrics-grid">
+                <div class="model-card">
+                    <h3>Fraud Detection Model</h3>
+                    <div class="model-metric">
+                        <span class="metric-label">Accuracy:</span>
+                        <span class="metric-value" id="fraud-accuracy">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">Precision:</span>
+                        <span class="metric-value" id="fraud-precision">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">Recall:</span>
+                        <span class="metric-value" id="fraud-recall">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">F1 Score:</span>
+                        <span class="metric-value" id="fraud-f1">N/A</span>
+                    </div>
+                </div>
+                <div class="model-card">
+                    <h3>Risk Scoring Model</h3>
+                    <div class="model-metric">
+                        <span class="metric-label">Accuracy:</span>
+                        <span class="metric-value" id="risk-accuracy">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">Precision:</span>
+                        <span class="metric-value" id="risk-precision">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">Recall:</span>
+                        <span class="metric-value" id="risk-recall">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">F1 Score:</span>
+                        <span class="metric-value" id="risk-f1">N/A</span>
+                    </div>
+                </div>
+                <div class="model-card">
+                    <h3>Loan Default Model</h3>
+                    <div class="model-metric">
+                        <span class="metric-label">Accuracy:</span>
+                        <span class="metric-value" id="default-accuracy">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">Precision:</span>
+                        <span class="metric-value" id="default-precision">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">Recall:</span>
+                        <span class="metric-value" id="default-recall">N/A</span>
+                    </div>
+                    <div class="model-metric">
+                        <span class="metric-label">F1 Score:</span>
+                        <span class="metric-value" id="default-f1">N/A</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Pipeline Executions Section -->
+        <section class="section">
+            <h2>Recent Pipeline Executions</h2>
+            <div class="pipeline-table">
+                <table id="pipeline-table">
+                    <thead>
+                        <tr>
+                            <th>Pipeline Name</th>
+                            <th>Status</th>
+                            <th>Start Time</th>
+                            <th>Records Processed</th>
+                            <th>Records Rejected</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pipeline-tbody">
+                        <tr>
+                            <td colspan="5">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Banking Transaction Monitoring Platform &copy; 2024</p>
+            <p>Last updated: <span id="last-updated">Never</span></p>
+            <button id="refresh-btn" class="refresh-btn">Refresh Data</button>
+        </footer>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

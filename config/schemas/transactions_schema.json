@@ -1,0 +1,55 @@
+{
+  "name": "transactions",
+  "description": "Transaction records schema",
+  "required_columns": [
+    "TransactionID",
+    "AccountOriginID",
+    "AccountDestinationID",
+    "TransactionTypeID",
+    "Amount",
+    "TransactionDate",
+    "BranchID"
+  ],
+  "columns": {
+    "TransactionID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Unique transaction identifier"
+    },
+    "AccountOriginID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Source account identifier"
+    },
+    "AccountDestinationID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Destination account identifier"
+    },
+    "TransactionTypeID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Transaction type reference"
+    },
+    "Amount": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Transaction amount"
+    },
+    "TransactionDate": {
+      "type": "datetime64",
+      "nullable": false,
+      "description": "Transaction timestamp"
+    },
+    "BranchID": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Branch identifier"
+    },
+    "Description": {
+      "type": "object",
+      "nullable": true,
+      "description": "Transaction description"
+    }
+  }
+}
