@@ -1,6 +1,6 @@
 # Banking Transaction Monitoring Platform
 
-A production-ready data engineering system for collecting, processing, and analyzing banking transaction data with comprehensive ETL pipelines, data quality enforcement, and machine learning capabilities.
+A comprehensive data engineering platform for banking transaction monitoring with ETL pipelines, data quality enforcement, machine learning models, and analytics capabilities.
 
 ## Table of Contents
 
@@ -18,14 +18,38 @@ A production-ready data engineering system for collecting, processing, and analy
 
 ## Overview
 
-The Banking Transaction Monitoring Platform is a comprehensive data engineering solution that:
+This platform demonstrates modern data engineering practices for banking transaction monitoring:
 
-- Processes banking transaction data through a three-zone architecture (Raw/Cleaned/Curated)
-- Implements robust ETL pipelines with data quality enforcement
-- Provides a dimensional data warehouse for analytics
-- Includes machine learning models for fraud detection and risk scoring
-- Offers REST API and web dashboard for monitoring and insights
-- Ensures security with RBAC, encryption, and audit trails
+- **Three-zone architecture** (Raw/Cleaned/Curated) for data processing
+- **ETL pipelines** with schema validation and data quality checks
+- **PostgreSQL data warehouse** with star schema design
+- **Apache Airflow** orchestration for automated workflows
+- **Machine learning** models for fraud detection and risk scoring
+- **FastAPI REST API** for programmatic access
+- **Security features** including RBAC, encryption, and audit logging
+- **Power BI integration** for analytics and visualization
+
+### What's Included
+
+This repository contains a complete, working implementation:
+- Full source code for all components
+- Docker Compose setup for easy deployment
+- Airflow DAGs for orchestration
+- Database schema and migration scripts
+- Data generation scripts (no sample data files needed)
+- Comprehensive test suite with unit, property-based, and integration tests
+- Complete documentation for setup, configuration, and operations
+- Example scripts for common workflows
+
+### Key Capabilities
+
+- **Data Ingestion**: Automated ingestion from CSV files with schema validation
+- **Data Quality**: 15+ business rules checking for anomalies, duplicates, and violations
+- **ETL Processing**: Multi-stage pipeline from raw data to analytics-ready warehouse
+- **ML Models**: Fraud detection, risk scoring, and default prediction
+- **Monitoring**: Real-time metrics, alerting, and audit trails
+- **Security**: Encryption, PII masking, RBAC, and data lineage tracking
+- **Analytics**: Pre-built views and Power BI dashboards for insights
 
 ## Project Structure
 
@@ -38,22 +62,27 @@ banking-transaction-monitoring/
 │   ├── security/          # Security, encryption, and audit
 │   ├── ml/                # Machine learning and feature engineering
 │   ├── api/               # FastAPI REST endpoints
-│   └── web/               # Web dashboard
+│   ├── web/               # Web dashboard (HTML/CSS/JS)
+│   ├── analytics/         # Analytics view optimization
+│   ├── monitoring/        # Metrics and alerting
+│   └── data_loading/      # Data loading utilities
 ├── tests/                  # Test suite
 │   ├── unit/              # Unit tests
-│   ├── property/          # Property-based tests
+│   ├── property/          # Property-based tests (Hypothesis)
 │   └── integration/       # Integration tests
-├── data/                   # Data storage
+├── data/                   # Data storage (generated)
 │   ├── raw/               # Raw zone (immutable original data)
 │   ├── cleaned/           # Cleaned zone (validated data)
 │   └── curated/           # Curated zone (dimensional model)
-├── Dataset/                # Sample banking data (CSV files)
-├── models/                 # Trained ML models
+├── models/                 # Trained ML models (generated)
 ├── config/                 # Configuration files
-│   └── schema/            # Database schema definitions
-├── logs/                   # Application logs
+│   ├── schema/            # Database schema SQL scripts
+│   └── schemas/           # JSON schema definitions
+├── logs/                   # Application logs (generated)
 ├── dags/                   # Airflow DAG definitions
-├── scripts/               # Utility scripts
+├── scripts/               # Utility and setup scripts
+├── docs/                   # Documentation
+├── examples/              # Example usage and demos
 ├── docker-compose.yml      # Multi-container orchestration
 ├── Dockerfile              # Application container definition
 ├── requirements.txt        # Python dependencies
@@ -70,11 +99,12 @@ The platform implements a three-zone architecture:
 
 ### Technology Stack
 
-- **Storage**: PostgreSQL (data warehouse), File system (data lake)
+- **Storage**: PostgreSQL (data warehouse), File system (data lake zones)
 - **Processing**: Python 3.10+, Pandas, SQLAlchemy
 - **Orchestration**: Apache Airflow
 - **ML**: Scikit-learn, XGBoost
 - **API**: FastAPI, Uvicorn
+- **Web**: HTML, CSS, JavaScript (lightweight dashboard)
 - **Containerization**: Docker, Docker Compose
 - **Testing**: Pytest, Hypothesis (property-based testing)
 
@@ -109,7 +139,7 @@ Get the platform running in 5 minutes:
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/yourusername/banking-transaction-monitoring.git
 cd banking-transaction-monitoring
 ```
 
@@ -148,11 +178,14 @@ docker-compose exec postgres pg_isready -U banking_user
 bash scripts/init_db.sh
 ```
 
-### 5. Load Sample Data
+### 5. Generate and Load Sample Data
 
 ```bash
-# Verify sample data exists
+# Generate synthetic banking data
 bash scripts/generate_sample_data.sh
+
+# Initialize database schema
+bash scripts/init_db.sh
 
 # Load data into warehouse
 bash scripts/run_initial_load.sh
@@ -162,9 +195,9 @@ bash scripts/run_initial_load.sh
 
 - **Airflow UI**: http://localhost:8080 (admin/admin)
 - **API Docs**: http://localhost:8000/docs
-- **Web Dashboard**: http://localhost:3000
+- **Web Dashboard**: http://localhost:3000 (basic monitoring interface)
 
-**Note**: Screenshots of the web dashboard and Airflow UI can be found in the [screenshots](docs/screenshots/) directory.
+The platform includes sample data generated automatically. You can start exploring the dashboards and triggering pipelines immediately.
 
 ## Detailed Setup
 
@@ -230,10 +263,10 @@ docker-compose exec postgres psql -U banking_user -d banking_dw -c "\dt"
 #### 5. Load Initial Data
 
 ```bash
-# Check sample data
-ls -lh Dataset/*.csv
+# Generate sample data first
+bash scripts/generate_sample_data.sh
 
-# Load data into warehouse
+# Then load into warehouse
 bash scripts/run_initial_load.sh
 ```
 
@@ -243,11 +276,14 @@ bash scripts/run_initial_load.sh
 # Check data in warehouse
 docker-compose exec postgres psql -U banking_user -d banking_dw -c "SELECT COUNT(*) FROM fact_transactions;"
 
-# Check Airflow DAGs
+# Check Airflow DAGs are loaded
 curl http://localhost:8080/api/v1/dags -u admin:admin
 
 # Check API health
 curl http://localhost:8000/health
+
+# View generated data files
+ls -lh data/raw/
 ```
 
 ## Accessing Services
@@ -287,12 +323,13 @@ curl http://localhost:8000/health
 
 **URL**: http://localhost:3000
 
-**Features**:
-- Platform overview and metrics
-- Transaction activity visualization
-- Data quality trends
-- Model performance charts
-- Real-time monitoring
+A lightweight monitoring interface built with HTML, CSS, and JavaScript providing:
+- Platform status overview
+- Transaction metrics
+- Data quality indicators
+- Pipeline execution status
+
+For advanced analytics and visualization, use Power BI (see below).
 
 ### Power BI Dashboards
 
@@ -427,8 +464,14 @@ python scripts/run_end_to_end_pipeline.py
 #### Generate New Sample Data
 
 ```bash
-# Generate fresh synthetic data
+# Generate fresh synthetic banking data
 bash scripts/generate_sample_data.sh
+
+# This creates CSV files in data/raw/ with:
+# - Customers, accounts, transactions
+# - Account types, statuses, branches
+# - Customer types, addresses
+# - Loans and repayments
 
 # Load into warehouse
 bash scripts/run_initial_load.sh
@@ -679,11 +722,11 @@ lsof -i :8080
 **Solutions**:
 
 ```bash
-# Verify Dataset folder exists
-ls -lh Dataset/
+# Generate sample data first
+bash scripts/generate_sample_data.sh
 
-# Check required files
-ls Dataset/customers.csv Dataset/accounts.csv Dataset/transactions.csv
+# Verify data files were created
+ls -lh data/raw/
 
 # Check database is initialized
 docker-compose exec postgres psql -U banking_user -d banking_dw -c "\dt"
@@ -739,6 +782,7 @@ If you encounter issues not covered here:
 - **Incremental loading** with idempotency guarantees
 - **Data quality enforcement** with 15+ business rule validations
 - **Error handling** with detailed logging and rejected record tracking
+- **Automated data generation** for testing and development
 
 ### Data Warehouse
 - **Star schema design** with fact and dimension tables optimized for analytics
@@ -746,6 +790,7 @@ If you encounter issues not covered here:
 - **Partitioning and indexing** for query performance on large datasets
 - **Referential integrity** enforcement across all tables
 - **Surrogate keys** for dimension management
+- **Pre-built analytics views** for common queries
 
 ### Security & Governance
 - **Role-based access control (RBAC)** with predefined roles (admin, analyst, data_engineer, auditor)
@@ -771,7 +816,7 @@ If you encounter issues not covered here:
   - Risk analytics with suspicious pattern detection
   - Model performance monitoring with accuracy trends
 - **REST API** for programmatic access to all platform capabilities
-- **Interactive web dashboard** for real-time monitoring
+- **Lightweight web dashboard** for basic monitoring and status checks
 
 ### Orchestration
 - **Apache Airflow** for workflow management
@@ -783,21 +828,44 @@ If you encounter issues not covered here:
 
 ## Contributing
 
-Contributions are welcome! Please follow these guidelines:
+Contributions are welcome! To contribute:
 
 1. Fork the repository
-2. Create a feature branch
+2. Create a feature branch (`git checkout -b feature/your-feature`)
 3. Make your changes
 4. Run tests: `pytest`
-5. Submit a pull request
+5. Commit your changes (`git commit -am 'Add new feature'`)
+6. Push to the branch (`git push origin feature/your-feature`)
+7. Open a Pull Request
+
+Please ensure:
+- All tests pass
+- Code follows existing style conventions
+- New features include appropriate tests
+- Documentation is updated as needed
 
 ## License
 
-[Your License Here]
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Acknowledgments
+
+Built with:
+- [Apache Airflow](https://airflow.apache.org/) for orchestration
+- [FastAPI](https://fastapi.tiangolo.com/) for API development
+- [PostgreSQL](https://www.postgresql.org/) for data warehousing
+- [Scikit-learn](https://scikit-learn.org/) and [XGBoost](https://xgboost.readthedocs.io/) for machine learning
+- [Hypothesis](https://hypothesis.readthedocs.io/) for property-based testing
 
 ## Support
 
-For questions or support:
-- Open an issue on GitHub
-- Check documentation in `docs/` folder
-- Review troubleshooting section above
+For questions, issues, or support:
+- **Issues**: Open an issue on GitHub with detailed description
+- **Documentation**: Check the `docs/` folder for comprehensive guides
+- **Troubleshooting**: See the [Troubleshooting](#troubleshooting) section above
+
+When reporting issues, please include:
+- Error messages and stack traces
+- Steps to reproduce the problem
+- Output of `docker-compose ps`
+- Relevant log files from `docker-compose logs`
